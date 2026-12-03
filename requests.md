@@ -1,4 +1,4 @@
-# Приклади запитів до MovieStore API (повний CRUD)
+# Приклади запитів до MovieStore API (повний CRUD фільмів і рецензій)
 
 Запустіть застосунок (`./mvnw spring-boot:run` або клас `MoviestoreApplication` в IDE),
 потім виконайте запити. Сховище в пам'яті — після перезапуску дані повертаються до сидера.
@@ -9,7 +9,7 @@
 curl http://localhost:8080/api/movies
 ```
 
-Очікувано: `200 OK`, масив карток `{ id, title, director, price, posterUrl }`.
+Очікувано: `200 OK`, масив карток `{ id, title, director, price, posterUrl, rating }`.
 
 ## 2. Перелік із фільтром за жанром
 
@@ -20,6 +20,17 @@ curl "http://localhost:8080/api/movies?genre=Драма"
 Очікувано: `200 OK`, лише фільми цього жанру (без урахування регістру).
 Невідомий жанр → порожній масив `[]`.
 
+## 2a. Фільтр за мінімальним рейтингом
+
+```bash
+curl "http://localhost:8080/api/movies?minRating=8"
+
+# фільтри можна поєднувати
+curl "http://localhost:8080/api/movies?genre=Бойовик&minRating=8"
+```
+
+Очікувано: `200 OK`, лише фільми з `rating >= 8` (і заданого жанру, якщо він вказаний).
+
 ## 3. Один фільм з деталями
 
 ```bash
@@ -27,7 +38,7 @@ curl http://localhost:8080/api/movies/1
 ```
 
 Очікувано: `200 OK`, об'єкт
-`{ id, title, director, price, year, durationMinutes, posterUrl, description, genre }`.
+`{ id, title, director, price, year, durationMinutes, posterUrl, description, genre, rating }`.
 
 ## 4. Неіснуючий фільм → 404
 
@@ -42,7 +53,7 @@ curl -i http://localhost:8080/api/movies/999
 ```bash
 curl -i -X POST http://localhost:8080/api/movies \
   -H "Content-Type: application/json" \
-  -d '{"title":"Будинок «Слово»","director":"Тарас Томенко","price":169.00,"year":2021,"durationMinutes":125,"posterUrl":"/posters/budynok-slovo.jpg","description":"Історія письменників, яких заселили в харківський будинок «Слово».","genre":"Драма"}'
+  -d '{"title":"Будинок «Слово»","director":"Тарас Томенко","price":169.00,"year":2021,"durationMinutes":125,"posterUrl":"/posters/budynok-slovo.jpg","description":"Історія письменників, яких заселили в харківський будинок «Слово».","genre":"Драма","rating":7.9}'
 ```
 
 Очікувано: `HTTP/1.1 201` і JSON створеного фільму з призначеним сервером `id`.
@@ -52,7 +63,7 @@ curl -i -X POST http://localhost:8080/api/movies \
 ```bash
 curl -i -X PUT http://localhost:8080/api/movies/1 \
   -H "Content-Type: application/json" \
-  -d '{"title":"Тіні забутих предків (реставрація)","director":"Сергій Параджанов","price":189.00,"year":1965,"durationMinutes":97,"posterUrl":"/posters/tini-zabutykh-predkiv.jpg","description":"Відреставрована версія класики українського кіно.","genre":"Драма"}'
+  -d '{"title":"Тіні забутих предків (реставрація)","director":"Сергій Параджанов","price":189.00,"year":1965,"durationMinutes":97,"posterUrl":"/posters/tini-zabutykh-predkiv.jpg","description":"Відреставрована версія класики українського кіно.","genre":"Драма","rating":7.7}'
 ```
 
 Очікувано: `HTTP/1.1 200` і JSON оновленого фільму.
@@ -79,6 +90,101 @@ curl -i -X DELETE http://localhost:8080/api/movies/2
 
 ```bash
 curl -i -X DELETE http://localhost:8080/api/movies/999
+```
+
+Очікувано: `HTTP/1.1 404`.
+
+---
+
+# Рецензії (`/api/reviews`)
+
+Рецензія завжди прив'язана до фільму через `movieId`. Створити чи оновити рецензію
+для неіснуючого фільму не можна — повертається `404`.
+
+## 10. Перелік рецензій (картки)
+
+```bash
+curl http://localhost:8080/api/reviews
+```
+
+Очікувано: `200 OK`, масив карток `{ id, movieId, author, rating, title }`.
+
+## 11. Рецензії до конкретного фільму (фільтр)
+
+```bash
+curl "http://localhost:8080/api/reviews?movieId=1"
+```
+
+Очікувано: `200 OK`, лише рецензії до фільму з id=1.
+
+## 12. Одна рецензія з деталями
+
+```bash
+curl http://localhost:8080/api/reviews/1
+```
+
+Очікувано: `200 OK`, об'єкт `{ id, movieId, author, rating, title, text, createdAt }`.
+
+## 13. Неіснуюча рецензія → 404
+
+```bash
+curl -i http://localhost:8080/api/reviews/999
+```
+
+Очікувано: статус `404 Not Found`.
+
+## 14. Створити рецензію (POST → 201 Created)
+
+```bash
+curl -i -X POST http://localhost:8080/api/reviews \
+  -H "Content-Type: application/json" \
+  -d '{"movieId":4,"author":"Богдан Р.","rating":9,"title":"Культова класика","text":"Ідея симуляції досі звучить свіжо, а екшн-сцени не застаріли."}'
+```
+
+Очікувано: `HTTP/1.1 201` і JSON рецензії з призначеними сервером `id` та `createdAt`.
+
+## 15. Створити рецензію до неіснуючого фільму → 404
+
+```bash
+curl -i -X POST http://localhost:8080/api/reviews \
+  -H "Content-Type: application/json" \
+  -d '{"movieId":999,"author":"Богдан Р.","rating":9,"title":"X","text":"X"}'
+```
+
+Очікувано: `HTTP/1.1 404` (фільм з id=999 не знайдено).
+
+## 16. Оновити рецензію (PUT → 200 OK)
+
+```bash
+curl -i -X PUT http://localhost:8080/api/reviews/1 \
+  -H "Content-Type: application/json" \
+  -d '{"movieId":1,"author":"Олена К.","rating":9,"title":"Поезія на екрані (переглянула вдруге)","text":"Вдруге помітила ще більше деталей у костюмах і обрядах."}'
+```
+
+Очікувано: `HTTP/1.1 200` і JSON оновленої рецензії; `createdAt` не змінюється.
+
+## 17. Оновити неіснуючу рецензію → 404
+
+```bash
+curl -i -X PUT http://localhost:8080/api/reviews/999 \
+  -H "Content-Type: application/json" \
+  -d '{"movieId":1,"author":"X","rating":5,"title":"X","text":"X"}'
+```
+
+Очікувано: `HTTP/1.1 404`.
+
+## 18. Видалити рецензію (DELETE → 204 No Content)
+
+```bash
+curl -i -X DELETE http://localhost:8080/api/reviews/2
+```
+
+Очікувано: `HTTP/1.1 204` (без тіла).
+
+## 19. Видалити неіснуючу рецензію → 404
+
+```bash
+curl -i -X DELETE http://localhost:8080/api/reviews/999
 ```
 
 Очікувано: `HTTP/1.1 404`.
