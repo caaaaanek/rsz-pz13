@@ -23,11 +23,15 @@ public class MovieServiceImpl implements MovieService {
     }
 
     @Override
-    public List<MovieCardDto> findAll(String genre) {
+    public List<MovieCardDto> findAll(String genre, Double minRating) {
         List<Movie> movies = (genre == null || genre.isBlank())
                 ? repository.findAll()
                 : repository.findByGenre(genre);
-        return movies.stream().map(mapper::toCard).toList();
+        return movies.stream()
+                .filter(m -> minRating == null
+                        || (m.getRating() != null && m.getRating() >= minRating))
+                .map(mapper::toCard)
+                .toList();
     }
 
     @Override

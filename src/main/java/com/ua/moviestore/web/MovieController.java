@@ -30,8 +30,9 @@ public class MovieController {
     }
 
     @GetMapping
-    public List<MovieCardDto> list(@RequestParam(required = false) String genre) {
-        return movieService.findAll(genre);
+    public List<MovieCardDto> list(@RequestParam(required = false) String genre,
+                                   @RequestParam(required = false) Double minRating) {
+        return movieService.findAll(genre, minRating);
     }
 
     @GetMapping("/{id}")

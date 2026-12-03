@@ -8,7 +8,7 @@ import java.util.List;
 
 public interface MovieService {
 
-    List<MovieCardDto> findAll(String genre);
+    List<MovieCardDto> findAll(String genre, Double minRating);
 
     MovieDetailDto findById(Long id);
 

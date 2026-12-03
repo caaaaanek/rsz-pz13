@@ -11,13 +11,13 @@ public class MovieMapper {
 
     public MovieCardDto toCard(Movie m) {
         return new MovieCardDto(m.getId(), m.getTitle(), m.getDirector(),
-                m.getPrice(), m.getPosterUrl());
+                m.getPrice(), m.getPosterUrl(), m.getRating());
     }
 
     public MovieDetailDto toDetail(Movie m) {
         return new MovieDetailDto(m.getId(), m.getTitle(), m.getDirector(), m.getPrice(),
                 m.getYear(), m.getDurationMinutes(), m.getPosterUrl(),
-                m.getDescription(), m.getGenre());
+                m.getDescription(), m.getGenre(), m.getRating());
     }
 
     public Movie toDomain(MovieRequest r) {
@@ -30,6 +30,7 @@ public class MovieMapper {
         m.setPosterUrl(r.posterUrl());
         m.setDescription(r.description());
         m.setGenre(r.genre());
+        m.setRating(r.rating());
         return m;   // id не встановлюємо тут
     }
 }

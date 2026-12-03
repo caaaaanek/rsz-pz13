@@ -30,4 +30,6 @@ public class Movie {
     private String description;
 
     private String genre;
+
+    private Double rating;
 }
