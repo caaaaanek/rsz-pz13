@@ -4,11 +4,13 @@ import com.ua.moviestore.domain.Movie;
 import com.ua.moviestore.repository.MovieRepository;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 
 @Component
+@Order(1)   // спершу фільми, потім рецензії
 public class MovieSeeder implements ApplicationRunner {
 
     private final MovieRepository repository;
