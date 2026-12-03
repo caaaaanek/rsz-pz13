@@ -22,6 +22,17 @@
 ./mvnw spring-boot:run
 ```
 
+### Через Docker Compose
+
+```bash
+docker compose up -d --build   # зібрати образ і запустити на http://localhost:8080
+docker compose logs -f         # логи
+docker compose down            # зупинити
+```
+
+Образ збирається у два етапи (`Dockerfile`): JDK 21 + Maven Wrapper збирають jar,
+у фінальному образі лишається тільки JRE 21 і `app.jar`.
+
 ## Ендпоінти
 
 | Метод | Шлях | Відповідь |
