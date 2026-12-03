@@ -7,6 +7,8 @@ import java.util.Optional;
 
 public interface MovieRepository {
     List<Movie> findAll();
+    List<Movie> findByGenre(String genre);
     Optional<Movie> findById(Long id);
     Movie save(Movie movie);
+    boolean deleteById(Long id);
 }
